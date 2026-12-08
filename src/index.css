@@ -3,26 +3,26 @@
 @tailwind utilities;
 
 :root {
-  --color-bg: #FAF9F6;
-  --color-bg-rgb: 250, 249, 246;
-  --color-surface: #F0EDE8;
-  --color-surface-rgb: 240, 237, 232;
-  --color-surface-hover: #E7E2DC;
-  --color-surface-hover-rgb: 231, 226, 220;
-  --color-border: #D8D2CB;
-  --color-border-rgb: 216, 210, 203;
+  --color-bg: #FAFAFA;
+  --color-bg-rgb: 250, 250, 250;
+  --color-surface: #F1F1EE;
+  --color-surface-rgb: 241, 241, 238;
+  --color-surface-hover: #E7E8E5;
+  --color-surface-hover-rgb: 231, 232, 229;
+  --color-border: #D4D5D1;
+  --color-border-rgb: 212, 213, 209;
   --color-text-primary: #222222;
   --color-text-primary-rgb: 34, 34, 34;
-  --color-text-muted: #68635F;
-  --color-text-muted-rgb: 104, 99, 95;
-  --color-accent: #0077FF;
-  --color-accent-rgb: 0, 119, 255;
-  --color-accent-hover: #005FCC;
-  --color-accent-hover-rgb: 0, 95, 204;
+  --color-text-muted: #62666B;
+  --color-text-muted-rgb: 98, 102, 107;
+  --color-accent: #007AFF;
+  --color-accent-rgb: 0, 122, 255;
+  --color-accent-hover: #0062CC;
+  --color-accent-hover-rgb: 0, 98, 204;
   --color-accent-text: #000000;
-  --radius-theme: 6px;
-  --font-heading: 'Bodoni Moda', sans-serif;
-  --font-body: 'Lora', sans-serif;
+  --radius-theme: 8px;
+  --font-heading: 'Playfair Display', sans-serif;
+  --font-body: 'Inter', sans-serif;
 }
 
 @layer base {

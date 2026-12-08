@@ -1,140 +1,89 @@
-export type ID = string;
+export type ProductVariant = {
+  id: string;
+  name: string;
+  sku: string;
+  price: number;
+  inStock: boolean;
+  color?: string | null;
+  size?: string | null;
+};
 
-export interface Category {
-  id: ID;
+export type ProductSpecs = {
+  display?: string | null;
+  processor?: string | null;
+  memory?: string | null;
+  storage?: string | null;
+  battery?: string | null;
+  connectivity?: string | null;
+  dimensions?: string | null;
+  weight?: string | null;
+};
+
+export type Product = {
+  id: string;
   name: string;
   slug: string;
-  description?: string | null;
-}
-
-export interface Product {
-  id: ID;
-  name: string;
-  slug: string;
+  code: string;
+  category: string;
+  collection?: string | null;
   description: string;
   price: number;
-  currency?: string;
-  image: string;
+  currency?: string | null;
+  imageUrl: string;
   gallery?: string[];
-  categoryId: ID;
-  categoryName?: string;
   featured?: boolean;
-  inStock?: boolean;
-  rating?: number;
-  reviewCount?: number;
-  sku?: string;
-  color?: string;
-  material?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
+  newArrival?: boolean;
+  variants?: ProductVariant[];
+  specs?: ProductSpecs;
+  tags?: string[];
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
-export interface CartItem {
-  id: ID;
-  productId: ID;
-  product: Product;
-  quantity: number;
-  price: number;
-  addedAt?: string;
-}
+export type BrandStory = {
+  id: string;
+  title: string;
+  slug: string;
+  eyebrow?: string | null;
+  body: string;
+  imageUrl: string;
+  quote?: string | null;
+  order?: number;
+};
 
-export interface UserProfile {
-  id: ID;
+export type ContactMessage = {
+  id?: string;
   name: string;
   email: string;
-  avatar?: string | null;
-  phone?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-}
+  subject: string;
+  message: string;
+  createdAt?: string | null;
+  status?: "new" | "read" | "archived";
+};
 
-export interface OrderItem {
-  id: ID;
-  productId: ID;
-  productName: string;
-  image?: string;
-  quantity: number;
-  price: number;
-}
-
-export interface Order {
-  id: ID;
-  userId: ID;
-  items: OrderItem[];
-  subtotal: number;
-  shipping: number;
-  total: number;
-  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
-  paymentStatus?: "pending" | "paid" | "failed" | "refunded";
-  shippingAddress?: string | null;
-  createdAt: string;
-  updatedAt?: string;
-}
-
-export interface CheckoutFormValues {
-  fullName: string;
+export type ContactFormState = {
+  name: string;
   email: string;
-  phone: string;
-  addressLine1: string;
-  addressLine2?: string;
-  city: string;
-  state: string;
-  postalCode: string;
-  country: string;
-  paymentMethod: "card" | "cod" | "upi";
-}
+  subject: string;
+  message: string;
+};
 
-export interface FilterState {
-  query: string;
-  categoryId: string;
-  minPrice: number | null;
-  maxPrice: number | null;
-  sortBy: "featured" | "newest" | "price-asc" | "price-desc";
-  inStockOnly: boolean;
-}
-
-export interface ApiResponse<T> {
+export type ApiResponse<T> = {
   data: T;
-  message?: string;
-  success: boolean;
-}
+  error?: string | null;
+  message?: string | null;
+};
 
-export interface PaginatedResponse<T> {
-  data: T[];
-  page: number;
-  pageSize: number;
-  total: number;
-  totalPages: number;
-}
+export type ProductsResponse = ApiResponse<Product[]>;
+export type ProductResponse = ApiResponse<Product>;
+export type BrandStoriesResponse = ApiResponse<BrandStory[]>;
+export type ContactMessageResponse = ApiResponse<ContactMessage>;
+export type ContactMessagesResponse = ApiResponse<ContactMessage[]>;
+export type ContactFormPayload = ContactMessage;
+export type ProductQueryParams = {
+  category?: string;
+  featured?: boolean;
+  search?: string;
+};
 
-export interface CreateCartItemPayload {
-  productId: ID;
-  quantity?: number;
-}
-
-export interface UpdateCartItemPayload {
-  quantity: number;
-}
-
-export interface CreateOrderPayload {
-  items: Array<{
-    productId: ID;
-    quantity: number;
-  }>;
-  checkout: CheckoutFormValues;
-}
-
-export interface AuthPayload {
-  email: string;
-  password: string;
-  name?: string;
-}
-
-export interface SessionUser {
-  id: ID;
-  name?: string | null;
-  email?: string | null;
-  image?: string | null;
-}
-
-export default {};
+export default Product;

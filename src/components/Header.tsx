@@ -1,190 +1,158 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Search, ShoppingBag, User, X, ChevronDown } from 'lucide-react';
-import { Dialog, DialogContent, DialogTrigger } from '@radix-ui/react-dialog';
-import { useSession, signOut, authClient } from '@/lib/auth-client';
-import { useCart } from '@/context/CartContext';
-import AuthModal from '@/components/AuthModal';
-import CartDrawer from '@/components/CartDrawer';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X, Search, ShoppingBag, ChevronDown, Circle as Command } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import CommandPalette from '@/components/CommandPalette';
+import { useSession, signIn, signOut } from '@/lib/auth-client';
 
-export function Header() {
-  const navigate = useNavigate();
+export function Header({ className = '' }: { className?: string }) {
   const location = useLocation();
-  const { data: session } = useSession?.() ?? { data: null };
-  const { items = [] } = useCart?.() ?? { items: [] };
+  const { data: session } = useSession?.() ?? {};
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const [scrolled, setScrolled] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const navItems = useMemo(
+    () => [
+      { label: 'Home', to: '/' },
+      { label: 'Products', to: '/products' },
+      { label: 'Brand Story', to: '/brand-story' },
+      { label: 'Contact', to: '/contact' },
+    ],
+    []
+  );
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  const cartCount = useMemo(() => items.reduce((sum, item) => sum + (item?.quantity ?? 0), 0), [items]);
-  const name = session?.user?.name ?? session?.user?.email ?? 'Guest';
-
-  const navLinks = [
-    { to: '/', label: 'Home' },
-    { to: '/shop', label: 'Shop' },
-    { to: '/dashboard', label: 'Account' },
-  ];
-
-  const handleSearch = () => {
-    const q = query.trim();
-    navigate(q ? `/shop?query=${encodeURIComponent(q)}` : '/shop');
-    setMobileOpen(false);
-  };
-
-  const handleSignOut = async () => {
-    await signOut?.(authClient);
-    setAuthOpen(false);
-    setMobileOpen(false);
-  };
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const isCmdK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+      if (!isCmdK) return;
+      event.preventDefault();
+      setPaletteOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
-    <header className={cn('sticky top-0 z-50 border-b border-[#D8D2CB] bg-[#FAF9F6]/95 backdrop-blur-md', scrolled && 'shadow-[0_1px_0_rgba(0,0,0,0.04)]')}>
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <button
-          type="button"
-          onClick={() => setMobileOpen((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#D8D2CB] bg-white text-[#222222] transition hover:border-[#0077FF] hover:text-[#0077FF] lg:hidden"
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-
-        <Link to="/" className="min-w-0 flex-1 lg:flex-none">
-          <div className="font-['Bodoni_Moda'] text-2xl font-light tracking-tight text-[#222222] sm:text-3xl">
-            Voltique
+    <header className={cn('sticky top-0 z-50 border-b border-[#D4D5D1] bg-[#FAFAFA]/95 backdrop-blur-md', className)}>
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <Link to="/" className="min-w-0 shrink-0">
+          <div className="flex items-baseline gap-2">
+            <span className="font-['Playfair_Display'] text-xl font-semibold tracking-tight text-[#222222] sm:text-2xl">
+              ElectroWave
+            </span>
+            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.35em] text-[#62666B] sm:inline">
+              Showcase
+            </span>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className={cn(
-                'text-xs font-semibold uppercase tracking-[0.22em] text-[#68635F] transition hover:text-[#0077FF]',
-                location.pathname === link.to && 'text-[#222222]'
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav className="hidden items-center gap-1 md:flex">
+          {navItems.map((item) => {
+            const active = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={cn(
+                  'rounded-md px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] transition-colors',
+                  active ? 'bg-[#F1F1EE] text-[#222222]' : 'text-[#62666B] hover:bg-[#F1F1EE] hover:text-[#222222]'
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="hidden min-w-0 flex-1 items-center justify-center px-4 lg:flex">
-          <div className="flex w-full max-w-xl items-center gap-2 rounded-md border border-[#D8D2CB] bg-white px-3 py-2">
-            <Search className="h-4 w-4 shrink-0 text-[#68635F]" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="Search products"
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#222222] outline-none placeholder:text-[#68635F]"
-            />
-            <button
-              type="button"
-              onClick={handleSearch}
-              className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0077FF] transition hover:text-[#005FCC]"
-            >
-              Go
-            </button>
-          </div>
-        </div>
-
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setAuthOpen(true)}
-            className="hidden items-center gap-2 rounded-md border border-[#D8D2CB] bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#222222] transition hover:border-[#0077FF] hover:text-[#0077FF] sm:inline-flex"
+            onClick={() => setPaletteOpen(true)}
+            className="inline-flex items-center gap-2 rounded-md border border-[#D4D5D1] bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#222222] transition-colors hover:bg-[#F1F1EE]"
           >
-            <User className="h-4 w-4" />
-            {session?.user ? name : 'Sign In'}
+            <Search className="h-4 w-4" />
+            <span className="hidden sm:inline">Search</span>
+            <span className="hidden lg:inline text-[#62666B]">Cmd+K</span>
           </button>
 
-          {session?.user ? (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="hidden rounded-md border border-[#D8D2CB] bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#68635F] transition hover:border-[#0077FF] hover:text-[#0077FF] sm:inline-flex"
-            >
-              Sign Out
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="inline-flex items-center rounded-md border border-[#D4D5D1] bg-white p-2 text-[#222222] transition-colors hover:bg-[#F1F1EE] md:hidden"
+            aria-label="Open command palette"
+          >
+            <Command className="h-4 w-4" />
+          </button>
 
           <button
             type="button"
-            onClick={() => setCartOpen(true)}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#D8D2CB] bg-white text-[#222222] transition hover:border-[#0077FF] hover:text-[#0077FF]"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex items-center rounded-md border border-[#D4D5D1] bg-white p-2 text-[#222222] transition-colors hover:bg-[#F1F1EE] md:hidden"
+            aria-label="Toggle navigation"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+
+          <Link
+            to="/contact"
+            className="hidden items-center gap-2 rounded-md bg-[#007AFF] px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-black transition-colors hover:bg-[#0062CC] sm:inline-flex"
+          >
+            <span>Inquire</span>
+            <ChevronDown className="h-4 w-4" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => (session?.user ? signOut?.() : signIn?.())}
+            className="hidden rounded-md border border-[#D4D5D1] bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#222222] transition-colors hover:bg-[#F1F1EE] lg:inline-flex"
+          >
+            {session?.user ? 'Sign out' : 'Sign in'}
+          </button>
+
+          <button
+            type="button"
+            className="inline-flex items-center rounded-md border border-[#D4D5D1] bg-white p-2 text-[#222222] transition-colors hover:bg-[#F1F1EE]"
             aria-label="Open cart"
           >
-            <ShoppingBag className="h-5 w-5" />
-            {cartCount > 0 ? (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0077FF] px-1 text-[10px] font-semibold text-black">
-                {cartCount}
-              </span>
-            ) : null}
+            <ShoppingBag className="h-4 w-4" />
           </button>
         </div>
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-[#D8D2CB] bg-[#FAF9F6] lg:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6">
-            <div className="flex items-center gap-2 rounded-md border border-[#D8D2CB] bg-white px-3 py-2">
-              <Search className="h-4 w-4 shrink-0 text-[#68635F]" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                placeholder="Search products"
-                className="min-w-0 flex-1 bg-transparent text-sm text-[#222222] outline-none placeholder:text-[#68635F]"
-              />
-            </div>
-            <div className="flex flex-col gap-2.5">
-              {navLinks.map((link) => (
-                <Link key={link.to} to={link.to} className="flex items-center justify-between rounded-md border border-[#D8D2CB] bg-white px-3 py-3 text-sm font-medium text-[#222222]">
-                  <span>{link.label}</span>
-                  <ChevronDown className="h-4 w-4 text-[#68635F]" />
-                </Link>
-              ))}
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="flex items-center justify-between rounded-md border border-[#D8D2CB] bg-white px-3 py-3 text-sm font-medium text-[#222222]"
-              >
-                <span>{session?.user ? name : 'Sign In'}</span>
-                <User className="h-4 w-4 text-[#68635F]" />
-              </button>
-              {session?.user ? (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="flex items-center justify-between rounded-md border border-[#D8D2CB] bg-white px-3 py-3 text-sm font-medium text-[#222222]"
+        <div className="border-t border-[#D4D5D1] bg-[#FAFAFA] md:hidden">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:px-6 lg:px-8">
+            {navItems.map((item) => {
+              const active = location.pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={cn(
+                    'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                    active ? 'bg-[#F1F1EE] text-[#222222]' : 'text-[#62666B] hover:bg-[#F1F1EE] hover:text-[#222222]'
+                  )}
                 >
-                  <span>Sign Out</span>
-                  <X className="h-4 w-4 text-[#68635F]" />
-                </button>
-              ) : null}
-            </div>
+                  {item.label}
+                </Link>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => (session?.user ? signOut?.() : signIn?.())}
+              className="rounded-md border border-[#D4D5D1] bg-white px-3 py-2 text-left text-sm font-medium text-[#222222]"
+            >
+              {session?.user ? 'Sign out' : 'Sign in'}
+            </button>
           </div>
         </div>
       ) : null}
 
-      <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
-      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </header>
   );
 }
